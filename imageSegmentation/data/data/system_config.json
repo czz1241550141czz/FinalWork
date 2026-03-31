@@ -1,0 +1,19 @@
+{
+  "defaultModelPath": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\models\\best_v1.pth",
+  "gpuEnabled": false,
+  "maxUploadSize": 104857600,
+  "allowedFormats": [
+    ".jpeg",
+    ".jpg",
+    ".png",
+    ".svs",
+    ".tif",
+    ".tiff"
+  ],
+  "preprocessingOptions": {
+    "whiteBalance": true,
+    "colorNormalization": true,
+    "augmentation": true,
+    "sliceWSI": true
+  }
+}

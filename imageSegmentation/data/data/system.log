@@ -1,0 +1,4 @@
+{"id": "d0c00c401d2e48ada92edf16e57da15f", "timestamp": "2026-03-31 16:42:17", "level": "INFO", "module": "system", "message": "Backend started", "user": "system", "ip": "127.0.0.1"}
+{"id": "3580df0eacc1445a8f5ae5bb160c37d2", "timestamp": "2026-03-31 16:42:58", "level": "INFO", "module": "auth", "message": "Login success user=admin", "user": "admin", "ip": "127.0.0.1"}
+{"id": "196f696e96ed4527a549754b5a148715", "timestamp": "2026-03-31 16:43:10", "level": "INFO", "module": "auth", "message": "Logout user=admin", "user": "admin", "ip": "127.0.0.1"}
+{"id": "77171cf08df549909780a4f6c244695e", "timestamp": "2026-03-31 16:43:12", "level": "INFO", "module": "auth", "message": "Login success user=user", "user": "user", "ip": "127.0.0.1"}

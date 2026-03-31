@@ -1,11 +1,11 @@
-<template>
+﻿<template>
   <div class="visualization-page">
     <section class="viewer-panel glass-panel">
       <div class="viewer-header">
         <div>
           <span class="eyebrow">Visualization</span>
           <h1>分割结果可视化</h1>
-          <p>预览原图、掩码叠加和分割质量指标。</p>
+          <p>原图与分割叠加图对比，可调掩码透明度并展示指标。</p>
         </div>
         <div class="viewer-actions">
           <el-button type="primary" :loading="segmenting" @click="handleRunSegmentation">重新分割</el-button>
@@ -17,11 +17,11 @@
         <div class="image-stage">
           <div class="image-frame">
             <img :src="currentImageUrl" alt="原始图像" class="base-image" />
-            <img :src="maskImageUrl" alt="掩码图像" class="mask-image" :style="{ opacity: maskOpacity }" />
+            <img :src="overlayImageUrl" alt="叠加图" class="mask-image" :style="{ opacity: maskOpacity }" />
           </div>
 
           <div class="control-bar">
-            <span>掩码透明度</span>
+            <span>叠加透明度</span>
             <el-slider v-model="maskOpacity" :min="0" :max="1" :step="0.01" />
             <strong>{{ Math.round(maskOpacity * 100) }}%</strong>
           </div>
@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useAppStore } from '@/stores/app'
@@ -67,8 +67,12 @@ const appStore = useAppStore()
 const segmenting = ref(false)
 const maskOpacity = ref(appStore.maskOpacity)
 
+watch(maskOpacity, (value) => {
+  appStore.setMaskOpacity(value)
+})
+
 const currentImageUrl = computed(() => appStore.currentImage?.url || 'https://via.placeholder.com/720x480/e2e8f0/0f172a?text=No+Image')
-const maskImageUrl = computed(() => appStore.segmentationResult?.maskUrl || 'https://via.placeholder.com/720x480/f97316/ffffff?text=Mask+Preview')
+const overlayImageUrl = computed(() => appStore.segmentationResult?.overlayUrl || appStore.segmentationResult?.maskUrl || currentImageUrl.value)
 
 const imageInfo = computed(() => ({
   name: appStore.currentImage?.name || '暂无图像',
@@ -85,9 +89,9 @@ const metrics = computed(() => {
   ]
 })
 
-const processingTime = computed(() => appStore.segmentationResult ? '2.3 s' : '未开始')
-const imageSize = computed(() => appStore.currentImage ? '512 x 512' : '--')
-const modelVersion = computed(() => 'best_v1.pth')
+const processingTime = computed(() => (appStore.segmentationResult ? '完成' : '未开始'))
+const imageSize = computed(() => (appStore.currentImage ? '已加载' : '--'))
+const modelVersion = computed(() => 'current-active-model')
 
 const handleRunSegmentation = async () => {
   if (!appStore.currentImage) {
@@ -100,6 +104,8 @@ const handleRunSegmentation = async () => {
     const result = await runSegmentation(appStore.currentImage.id)
     appStore.setSegmentationResult(result)
     ElMessage.success('分割完成')
+  } catch (error: any) {
+    ElMessage.error(error?.response?.data?.detail || error?.message || '分割失败')
   } finally {
     segmenting.value = false
   }
@@ -113,13 +119,13 @@ const handleExport = async (format: 'pdf' | 'zip') => {
     return
   }
 
-  if (format === 'pdf') {
-    await exportToPdf(appStore.currentImage.id)
-  } else {
-    await exportToZip([appStore.currentImage.id])
+  try {
+    const result = format === 'pdf' ? await exportToPdf(appStore.currentImage.id) : await exportToZip([appStore.currentImage.id])
+    window.open(result.url, '_blank')
+    ElMessage.success(`已生成 ${format.toUpperCase()} 导出文件`)
+  } catch (error: any) {
+    ElMessage.error(error?.response?.data?.detail || error?.message || '导出失败')
   }
-
-  ElMessage.success(`已触发 ${format.toUpperCase()} 导出`)
 }
 </script>
 

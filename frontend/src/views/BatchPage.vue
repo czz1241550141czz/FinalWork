@@ -1,20 +1,21 @@
-<template>
+﻿<template>
   <div class="batch-page">
     <section class="batch-panel glass-panel">
       <div class="batch-header">
         <div>
           <span class="eyebrow">Batch Processing</span>
           <h1>批量处理任务</h1>
-          <p>演示批量分割进度、指标汇总与结果导出。</p>
+          <p>批量执行分割，展示缩略图网格，并导出 ZIP 结果包。</p>
         </div>
         <div class="batch-actions">
+          <el-button @click="loadImages">刷新样本</el-button>
           <el-button type="primary" :loading="processing" @click="handleStartBatch">开始处理</el-button>
-          <el-button @click="handleSeedImages">生成示例任务</el-button>
+          <el-button type="success" :disabled="batchResults.length === 0" @click="handleExportZip">导出 ZIP</el-button>
         </div>
       </div>
 
       <div class="stats-row">
-        <el-statistic title="已选图像" :value="selectedImages.length" />
+        <el-statistic title="样本总数" :value="selectedImages.length" />
         <el-statistic title="已完成" :value="processedCount" />
         <el-statistic title="处理进度" :value="progressPercentage">
           <template #suffix>%</template>
@@ -26,7 +27,7 @@
 
       <div v-if="batchResults.length > 0" class="result-grid">
         <el-card v-for="result in batchResults" :key="result.id" class="result-card">
-          <div class="result-thumb"></div>
+          <img class="result-thumb" :src="result.overlayUrl || result.maskUrl || result.baseUrl" alt="result" />
           <strong>{{ result.imageName }}</strong>
           <p>Dice: {{ result.metrics.dice.toFixed(3) }}</p>
           <p>IoU: {{ result.metrics.iou.toFixed(3) }}</p>
@@ -37,10 +38,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import { exportToZip, listImages, runBatchSegmentation } from '@/api/image'
 
-const selectedImages = ref<any[]>([])
+const selectedImages = ref<Array<{ id: string; name: string; url: string }>>([])
 const batchResults = ref<any[]>([])
 const processing = ref(false)
 const processedCount = ref(0)
@@ -55,40 +57,62 @@ const averageDice = computed(() => {
   return batchResults.value.reduce((sum, item) => sum + item.metrics.dice, 0) / batchResults.value.length
 })
 
-const handleSeedImages = () => {
-  selectedImages.value = Array.from({ length: 6 }, (_, index) => ({
-    id: `image-${index + 1}`,
-    name: `patient_${String(index + 1).padStart(3, '0')}.svs`
-  }))
-  processedCount.value = 0
-  batchResults.value = []
-  ElMessage.success('已生成示例批量任务')
+const loadImages = async () => {
+  try {
+    const response = await listImages()
+    selectedImages.value = response.images.map((x) => ({ id: x.id, name: x.name, url: x.url }))
+  } catch (error: any) {
+    ElMessage.error(error?.response?.data?.detail || error?.message || '加载样本失败')
+  }
 }
 
 const handleStartBatch = async () => {
   if (selectedImages.value.length === 0) {
-    handleSeedImages()
+    await loadImages()
+    if (selectedImages.value.length === 0) {
+      ElMessage.warning('暂无可处理样本，请先上传图像')
+      return
+    }
   }
 
   processing.value = true
   batchResults.value = []
+  processedCount.value = 0
 
-  for (let index = 0; index < selectedImages.value.length; index += 1) {
-    await new Promise(resolve => setTimeout(resolve, 280))
-    processedCount.value = index + 1
-    batchResults.value.push({
-      id: selectedImages.value[index].id,
-      imageName: selectedImages.value[index].name,
-      metrics: {
-        dice: 0.84 + Math.random() * 0.1,
-        iou: 0.8 + Math.random() * 0.08
-      }
-    })
+  try {
+    const ids = selectedImages.value.map((item) => item.id)
+    const results = await runBatchSegmentation(ids)
+
+    batchResults.value = results.map((result, idx) => ({
+      id: result.imageId,
+      imageName: selectedImages.value[idx]?.name || result.imageId,
+      baseUrl: selectedImages.value[idx]?.url,
+      maskUrl: result.maskUrl,
+      overlayUrl: result.overlayUrl,
+      metrics: result.metrics
+    }))
+
+    processedCount.value = results.length
+    ElMessage.success('批量处理完成')
+  } catch (error: any) {
+    ElMessage.error(error?.response?.data?.detail || error?.message || '批量处理失败')
+  } finally {
+    processing.value = false
   }
-
-  processing.value = false
-  ElMessage.success('批量处理完成')
 }
+
+const handleExportZip = async () => {
+  try {
+    const imageIds = batchResults.value.map((x) => x.id)
+    const result = await exportToZip(imageIds)
+    window.open(result.url, '_blank')
+    ElMessage.success('ZIP 导出已生成')
+  } catch (error: any) {
+    ElMessage.error(error?.response?.data?.detail || error?.message || '导出失败')
+  }
+}
+
+onMounted(loadImages)
 </script>
 
 <style scoped>
@@ -144,7 +168,9 @@ const handleStartBatch = async () => {
 }
 
 .result-thumb {
+  width: 100%;
   height: 140px;
+  object-fit: cover;
   border-radius: 18px;
   margin-bottom: 14px;
   background: linear-gradient(135deg, #cbd5e1, #e2e8f0);

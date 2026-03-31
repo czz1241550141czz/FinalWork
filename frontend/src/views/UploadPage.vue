@@ -1,10 +1,10 @@
-<template>
+﻿<template>
   <div class="upload-page">
     <section class="upload-hero glass-panel">
       <div>
         <span class="eyebrow">Upload Workspace</span>
         <h1>上传病理图像并准备分割</h1>
-        <p>支持拖拽导入、批量预览、快速进入可视化页和公开数据集占位加载。</p>
+        <p>支持单文件上传、文件夹批量导入、Camelyon16 快捷加载与掩码配对上传。</p>
       </div>
 
       <div class="hero-side">
@@ -14,7 +14,7 @@
         </div>
         <div class="hero-chip">
           <strong>{{ previewImages.length }}</strong>
-          <span>预览样本</span>
+          <span>已入库样本</span>
         </div>
       </div>
     </section>
@@ -23,7 +23,7 @@
       <el-card class="upload-card">
         <template #header>
           <div class="card-header">
-            <span class="section-title">上传图像</span>
+            <span class="section-title">导入图像</span>
             <span class="section-subtitle">支持 .svs / .tif / .tiff / .png / .jpg / .jpeg</span>
           </div>
         </template>
@@ -38,21 +38,32 @@
           :on-change="handleFileChange"
           :on-remove="handleRemove"
           :file-list="fileList"
-          :limit="10"
+          :limit="30"
           :on-exceed="handleExceed"
           accept=".svs,.tif,.tiff,.png,.jpg,.jpeg"
         >
           <el-icon class="upload-icon"><UploadFilled /></el-icon>
           <div class="el-upload__text">将文件拖拽到这里，或 <em>点击选择</em></div>
           <template #tip>
-            <div class="el-upload__tip">单个文件不超过 100MB，建议优先上传高质量原始切片。</div>
+            <div class="el-upload__tip">单个文件不超过 100MB，patch 建议 512x512。</div>
           </template>
         </el-upload>
+
+        <input
+          ref="folderInputRef"
+          class="hidden-folder-input"
+          type="file"
+          webkitdirectory
+          directory
+          multiple
+          @change="handleFolderSelected"
+        />
 
         <div class="upload-actions">
           <el-button type="primary" :loading="uploading" :disabled="fileList.length === 0" @click="handleStartUpload">
             开始上传
           </el-button>
+          <el-button :loading="folderUploading" @click="pickFolder">导入文件夹</el-button>
           <el-button :disabled="fileList.length === 0" @click="handleClear">清空列表</el-button>
           <el-button type="success" :disabled="previewImages.length === 0" @click="router.push('/batch')">
             进入批量处理
@@ -64,30 +75,50 @@
         <template #header>
           <div class="card-header">
             <span class="section-title">公开数据集</span>
-            <span class="section-subtitle">用于演示加载入口与训练准备</span>
+            <span class="section-subtitle">预配置 Camelyon16 训练路径，支持一键加载</span>
           </div>
         </template>
 
         <div class="dataset-panel">
           <strong>Camelyon16</strong>
-          <p>包含乳腺癌淋巴结病理切片和标注，适合作为训练与验证示例数据。</p>
+          <p>乳腺癌淋巴结病理切片数据集，适合训练与验证。</p>
           <div class="dataset-tags">
             <el-tag type="success">推荐训练</el-tag>
-            <el-tag type="info">WSI 数据</el-tag>
+            <el-tag type="info">WSI</el-tag>
           </div>
           <div class="dataset-actions">
-            <el-button type="primary" @click="handleLoadDataset('Camelyon16')">加载数据集</el-button>
-            <el-button @click="handleViewDatasetInfo">查看说明</el-button>
+            <el-button type="primary" :loading="datasetLoading" @click="handleLoadDataset('Camelyon16')">加载数据集</el-button>
+            <el-button @click="handleViewDatasetInfo">查看路径说明</el-button>
           </div>
         </div>
       </el-card>
     </section>
 
+    <el-card class="mask-card">
+      <template #header>
+        <div class="card-header">
+          <span class="section-title">手动标注上传</span>
+          <span class="section-subtitle">上传医生标注掩码并与图像配对，用于监督训练或验证</span>
+        </div>
+      </template>
+
+      <div class="mask-grid">
+        <el-select v-model="selectedImageId" placeholder="选择已上传图像" filterable clearable>
+          <el-option v-for="item in previewImages" :key="item.id" :label="item.name" :value="item.id" />
+        </el-select>
+
+        <input ref="maskInputRef" type="file" accept=".png,.jpg,.jpeg,.tif,.tiff,.svs" @change="handleMaskFileChange" />
+
+        <el-button type="primary" :loading="maskUploading" @click="handleUploadMask">上传并配对掩码</el-button>
+      </div>
+      <p v-if="selectedMaskFile" class="mask-file-tip">当前掩码文件：{{ selectedMaskFile.name }}</p>
+    </el-card>
+
     <section v-if="previewImages.length > 0" class="preview-section">
       <div class="preview-header">
         <div>
-          <div class="section-title">上传预览</div>
-          <div class="section-subtitle">确认文件信息后可直接进入分割或可视化流程</div>
+          <div class="section-title">样本预览</div>
+          <div class="section-subtitle">支持查看基础信息、进入分割、查看掩码绑定状态</div>
         </div>
       </div>
 
@@ -105,7 +136,10 @@
             <div class="preview-info">
               <h3>{{ image.name }}</h3>
               <p>大小：{{ formatFileSize(image.size) }}</p>
-              <p>格式：{{ image.type || '未知类型' }}</p>
+              <p>类型：{{ image.imageType.toUpperCase() }}</p>
+              <p v-if="image.patchSize">Patch 尺寸：{{ image.patchSize[0] }} x {{ image.patchSize[1] }}</p>
+              <p v-if="image.imageType === 'patch'">512合规：{{ image.isPatch512 ? '是' : '否' }}</p>
+              <p>掩码状态：{{ image.maskUrl ? '已上传' : '未上传' }}</p>
             </div>
           </el-card>
         </el-col>
@@ -119,22 +153,30 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type UploadFile, type UploadFiles } from 'element-plus'
 import { UploadFilled } from '@element-plus/icons-vue'
-import { uploadBatchImages } from '@/api/image'
+import { getDatasetInfo, loadDataset, type UploadedImage, uploadBatchImages, uploadMaskForImage } from '@/api/image'
 import { useAppStore } from '@/stores/app'
 
 const router = useRouter()
 const appStore = useAppStore()
 
 const fileList = ref<UploadFile[]>([])
-const previewImages = ref<any[]>([])
+const previewImages = ref<UploadedImage[]>([])
 const uploading = ref(false)
+const folderUploading = ref(false)
+const datasetLoading = ref(false)
+const maskUploading = ref(false)
+
+const folderInputRef = ref<HTMLInputElement | null>(null)
+const maskInputRef = ref<HTMLInputElement | null>(null)
+const selectedImageId = ref('')
+const selectedMaskFile = ref<File | null>(null)
 
 const beforeUpload = (file: File) => {
   const allowedTypes = ['.svs', '.tif', '.tiff', '.png', '.jpg', '.jpeg']
   const fileExtension = `.${file.name.split('.').pop()?.toLowerCase()}`
 
   if (!allowedTypes.includes(fileExtension)) {
-    ElMessage.error(`不支持的文件格式：${fileExtension}`)
+    ElMessage.error(`不支持的文件格式: ${fileExtension}`)
     return false
   }
 
@@ -150,6 +192,18 @@ const handleFileChange = (_file: UploadFile, files: UploadFiles) => {
   fileList.value = [...files]
 }
 
+const notifyRejected = (rejected: Array<{ name: string; reason: string }>) => {
+  if (rejected.length === 0) return
+  const sample = rejected.slice(0, 3).map((item) => `${item.name}: ${item.reason}`).join(' | ')
+  ElMessage.warning(`已过滤 ${rejected.length} 个文件。${sample}`)
+}
+
+const mergeAccepted = (accepted: UploadedImage[]) => {
+  const existingMap = new Map(previewImages.value.map((item) => [item.id, item]))
+  accepted.forEach((item) => existingMap.set(item.id, item))
+  previewImages.value = Array.from(existingMap.values())
+}
+
 const handleStartUpload = async () => {
   if (fileList.value.length === 0) {
     ElMessage.warning('请先选择文件')
@@ -158,15 +212,39 @@ const handleStartUpload = async () => {
 
   uploading.value = true
   try {
-    const files = fileList.value.map(item => item.raw).filter(Boolean) as File[]
-    const results = await uploadBatchImages(files)
-    previewImages.value = [...previewImages.value, ...results]
+    const files = fileList.value.map((item) => item.raw).filter(Boolean) as File[]
+    const result = await uploadBatchImages(files, 'manual')
+    mergeAccepted(result.accepted)
+    notifyRejected(result.rejected)
     fileList.value = []
-    ElMessage.success(`成功上传 ${results.length} 个文件`)
-  } catch {
-    ElMessage.error('上传失败')
+    ElMessage.success(`成功导入 ${result.summary.accepted} 个文件`)
+  } catch (error: any) {
+    ElMessage.error(error?.message || '上传失败')
   } finally {
     uploading.value = false
+  }
+}
+
+const pickFolder = () => {
+  folderInputRef.value?.click()
+}
+
+const handleFolderSelected = async (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const files = Array.from(target.files || [])
+  if (files.length === 0) return
+
+  folderUploading.value = true
+  try {
+    const result = await uploadBatchImages(files, 'folder')
+    mergeAccepted(result.accepted)
+    notifyRejected(result.rejected)
+    ElMessage.success(`文件夹导入完成，成功 ${result.summary.accepted} 个`)
+  } catch (error: any) {
+    ElMessage.error(error?.message || '文件夹导入失败')
+  } finally {
+    folderUploading.value = false
+    target.value = ''
   }
 }
 
@@ -175,7 +253,7 @@ const handleRemove = (_file: UploadFile, files: UploadFiles) => {
 }
 
 const handleExceed = () => {
-  ElMessage.warning('最多只能上传 10 个文件')
+  ElMessage.warning('单次最多选择 30 个文件')
 }
 
 const handleClear = () => {
@@ -183,13 +261,13 @@ const handleClear = () => {
   ElMessage.info('文件列表已清空')
 }
 
-const handlePreview = (image: any) => {
-  appStore.setCurrentImage({ ...image, uploadTime: new Date() })
+const handlePreview = (image: UploadedImage) => {
+  appStore.setCurrentImage({ ...image, type: image.type || 'image/*', uploadTime: new Date() })
   router.push('/visualization')
 }
 
-const handleSegmentation = async (image: any) => {
-  appStore.setCurrentImage({ ...image, uploadTime: new Date() })
+const handleSegmentation = async (image: UploadedImage) => {
+  appStore.setCurrentImage({ ...image, type: image.type || 'image/*', uploadTime: new Date() })
   ElMessage.success(`已将 ${image.name} 加入分割流程`)
   router.push('/visualization')
 }
@@ -199,18 +277,67 @@ const handleRemoveImage = (imageId: string) => {
     confirmButtonText: '确认',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    previewImages.value = previewImages.value.filter(img => img.id !== imageId)
-    ElMessage.success('删除成功')
-  }).catch(() => undefined)
+  })
+    .then(() => {
+      previewImages.value = previewImages.value.filter((img) => img.id !== imageId)
+      if (selectedImageId.value === imageId) selectedImageId.value = ''
+      ElMessage.success('删除成功')
+    })
+    .catch(() => undefined)
 }
 
-const handleLoadDataset = (datasetName: string) => {
-  ElMessage.info(`正在准备加载 ${datasetName} 数据集`)
+const handleLoadDataset = async (datasetName: string) => {
+  datasetLoading.value = true
+  try {
+    const result = await loadDataset(datasetName, 50)
+    mergeAccepted(result.accepted)
+    notifyRejected(result.rejected)
+    ElMessage.success(`${datasetName} 已加载 ${result.summary.accepted} 个样本`)
+  } catch (error: any) {
+    ElMessage.error(error?.response?.data?.detail || error?.message || '数据集加载失败')
+  } finally {
+    datasetLoading.value = false
+  }
 }
 
-const handleViewDatasetInfo = () => {
-  ElMessage.info('数据集说明页待接入')
+const handleViewDatasetInfo = async () => {
+  try {
+    const info = await getDatasetInfo('Camelyon16')
+    ElMessage.info(`Camelyon16 路径: ${info.path || '未配置'} | 可用: ${info.available ? '是' : '否'}`)
+  } catch (error: any) {
+    ElMessage.error(error?.message || '获取数据集信息失败')
+  }
+}
+
+const handleMaskFileChange = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  selectedMaskFile.value = target.files?.[0] || null
+}
+
+const handleUploadMask = async () => {
+  if (!selectedImageId.value) {
+    ElMessage.warning('请先选择图像')
+    return
+  }
+  if (!selectedMaskFile.value) {
+    ElMessage.warning('请先选择掩码文件')
+    return
+  }
+
+  maskUploading.value = true
+  try {
+    const res = await uploadMaskForImage(selectedImageId.value, selectedMaskFile.value)
+    previewImages.value = previewImages.value.map((item) =>
+      item.id === selectedImageId.value ? { ...item, maskUrl: res.maskUrl } : item
+    )
+    ElMessage.success('掩码上传并配对成功')
+    selectedMaskFile.value = null
+    if (maskInputRef.value) maskInputRef.value.value = ''
+  } catch (error: any) {
+    ElMessage.error(error?.response?.data?.detail || error?.message || '掩码上传失败')
+  } finally {
+    maskUploading.value = false
+  }
 }
 
 const formatFileSize = (bytes: number) => {
@@ -219,7 +346,6 @@ const formatFileSize = (bytes: number) => {
   const index = Math.floor(Math.log(bytes) / Math.log(1024))
   return `${(bytes / Math.pow(1024, index)).toFixed(2)} ${units[index]}`
 }
-
 </script>
 
 <style scoped>
@@ -307,6 +433,27 @@ const formatFileSize = (bytes: number) => {
   flex-wrap: wrap;
 }
 
+.mask-card {
+  border-radius: 26px;
+}
+
+.mask-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.mask-file-tip {
+  margin-top: 10px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.hidden-folder-input {
+  display: none;
+}
+
 .dataset-panel {
   display: grid;
   gap: 14px;
@@ -392,6 +539,10 @@ const formatFileSize = (bytes: number) => {
     grid-template-columns: 1fr;
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .mask-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>
