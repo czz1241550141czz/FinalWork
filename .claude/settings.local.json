@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(unzip -q \"题目一基于改进U-Net的病理图像肿瘤区域分割系统设计与实现.docx\" -d temp_docx)",
+      "Bash(npm create:*)",
+      "Bash(npm install:*)",
+      "Bash(timeout 10 npm run dev)",
+      "Bash(timeout 60 npm run build)"
+    ]
+  }
+}
