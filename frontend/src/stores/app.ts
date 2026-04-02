@@ -8,6 +8,16 @@ export interface ImageItem {
   size: number
   type: string
   uploadTime: Date
+  predMaskUrl?: string | null
+  overlayUrl?: string | null
+  lastMetrics?: {
+    dice: number
+    iou: number
+    precision: number
+    recall: number
+  } | null
+  metricsAvailable?: boolean
+  lastSegmentedAt?: string | null
 }
 
 export interface SegmentationResult {
@@ -19,7 +29,10 @@ export interface SegmentationResult {
     iou: number
     precision: number
     recall: number
-  }
+  } | null
+  metricsAvailable?: boolean
+  backend?: string
+  backendNote?: string | null
   timestamp: Date
 }
 
@@ -35,6 +48,10 @@ export const useAppStore = defineStore('app', () => {
 
   const setSegmentationResult = (result: SegmentationResult) => {
     segmentationResult.value = result
+  }
+
+  const clearSegmentationResult = () => {
+    segmentationResult.value = null
   }
 
   const addBatchResult = (result: SegmentationResult) => {
@@ -56,6 +73,7 @@ export const useAppStore = defineStore('app', () => {
     maskOpacity,
     setCurrentImage,
     setSegmentationResult,
+    clearSegmentationResult,
     addBatchResult,
     clearBatchResults,
     setMaskOpacity

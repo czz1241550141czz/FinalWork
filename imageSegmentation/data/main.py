@@ -178,6 +178,11 @@ def _to_public_image(image: dict[str, Any]) -> dict[str, Any]:
         "maskUrl": f"{PUBLIC_API_BASE}{image['mask_relative_url']}" if image.get("mask_relative_url") else None,
         "predMaskUrl": f"{PUBLIC_API_BASE}{image['pred_mask_relative_url']}" if image.get("pred_mask_relative_url") else None,
         "overlayUrl": f"{PUBLIC_API_BASE}{image['overlay_relative_url']}" if image.get("overlay_relative_url") else None,
+        "lastMetrics": image.get("last_metrics"),
+        "metricsAvailable": bool(image.get("metrics_available", False)),
+        "lastSegmentedAt": image.get("last_segmented_at"),
+        "sourceType": image.get("source_type"),
+        "createdAt": image.get("created_at"),
     }
 
 
@@ -188,6 +193,35 @@ def _collect_upload(upload: UploadFile) -> Path:
         content = upload.file.read()
         tmp.write(content)
     return Path(tmp.name)
+
+
+def _load_pt_mask_as_png(src_path: Path, image_id: str, original_name: str) -> Path:
+    try:
+        import torch
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="PyTorch is required to import .pt masks.") from exc
+
+    try:
+        tensor = torch.load(src_path, map_location="cpu")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="Invalid .pt mask file.") from exc
+
+    if not hasattr(tensor, "shape"):
+        raise HTTPException(status_code=400, detail=".pt mask must contain a tensor.")
+
+    if len(tensor.shape) == 3 and int(tensor.shape[0]) == 1:
+        tensor = tensor.squeeze(0)
+    if len(tensor.shape) != 2:
+        raise HTTPException(status_code=400, detail=".pt mask tensor must be 2D or 1xHxW.")
+
+    tensor = tensor.float()
+    binary = ((tensor > 0.5).numpy().astype("uint8")) * 255
+    image = Image.fromarray(binary, mode="L")
+
+    png_name = f"{Path(original_name).stem}.png"
+    dst = loader.mask_dir / f"{image_id}_{png_name}"
+    image.save(dst)
+    return dst
 
 
 def _compute_metrics(pred_mask_path: Path, gt_mask_path: Path) -> dict[str, float]:
@@ -211,6 +245,50 @@ def _compute_metrics(pred_mask_path: Path, gt_mask_path: Path) -> dict[str, floa
         "precision": round(precision, 4),
         "recall": round(recall, 4),
     }
+
+
+def _remove_file_if_exists(path: Path) -> None:
+    if path.exists() and path.is_file():
+        path.unlink()
+
+
+def _remove_dir_if_exists(path: Path) -> None:
+    if path.exists() and path.is_dir():
+        shutil.rmtree(path)
+
+
+def _resolve_relative_file(relative_url: str | None) -> Path | None:
+    if not relative_url:
+        return None
+    return DATA_DIR / relative_url.replace("/files/", "")
+
+
+def _delete_image_assets(image: dict[str, Any]) -> None:
+    original_path = Path(image["path"])
+    _remove_file_if_exists(original_path)
+
+    for key in ["mask_relative_url", "pred_mask_relative_url", "overlay_relative_url"]:
+        file_path = _resolve_relative_file(image.get(key))
+        if file_path is not None:
+            _remove_file_if_exists(file_path)
+
+    preprocess = image.get("preprocess") or {}
+    for key in ["white_balance", "normalized"]:
+        target = preprocess.get(key)
+        if target:
+            _remove_file_if_exists(Path(target))
+
+    overlay_generated = preprocess.get("overlay")
+    if overlay_generated:
+        _remove_file_if_exists(Path(overlay_generated))
+
+    patch_dir = preprocess.get("patch_dir")
+    if patch_dir:
+        _remove_dir_if_exists(Path(patch_dir))
+
+    aug_dir = preprocess.get("augmented_dir")
+    if aug_dir:
+        _remove_dir_if_exists(Path(aug_dir))
 
 
 def _simple_infer_mask(image_path: Path, out_mask_path: Path, out_overlay_path: Path) -> None:
@@ -390,6 +468,10 @@ class SwitchModelRequest(BaseModel):
 
 class DeleteModelRequest(BaseModel):
     modelId: str
+
+
+class DeleteImageRequest(BaseModel):
+    imageId: str
 
 
 class ConfigUpdateRequest(BaseModel):
@@ -577,15 +659,22 @@ def upload_mask(
     if not image:
         raise HTTPException(status_code=404, detail="Image ID not found.")
 
-    if not mask.filename or not validate_format(mask.filename):
+    if not mask.filename:
+        raise HTTPException(status_code=400, detail="Mask filename is required.")
+
+    suffix = Path(mask.filename).suffix.lower()
+    if suffix not in VALID_EXTENSIONS and suffix != ".pt":
         raise HTTPException(status_code=400, detail="Unsupported mask format.")
 
     temp_path = _collect_upload(mask)
     try:
-        valid_content, reason = validate_content(temp_path)
-        if not valid_content:
-            raise HTTPException(status_code=400, detail=reason)
-        stored_mask = loader.store_mask_file(temp_path, imageId, mask.filename)
+        if suffix == ".pt":
+            stored_mask = _load_pt_mask_as_png(temp_path, imageId, mask.filename)
+        else:
+            valid_content, reason = validate_content(temp_path)
+            if not valid_content:
+                raise HTTPException(status_code=400, detail=reason)
+            stored_mask = loader.store_mask_file(temp_path, imageId, mask.filename)
     finally:
         if temp_path.exists():
             temp_path.unlink()
@@ -645,13 +734,17 @@ def segment(request: SegmentRequest, session: dict[str, Any] = Depends(_require_
     image["pred_mask_relative_url"] = f"/files/masks/{pred_mask_path.name}"
     image["overlay_relative_url"] = f"/files/processed/{overlay_path.name}"
 
-    metrics = {"dice": 0.0, "iou": 0.0, "precision": 0.0, "recall": 0.0}
+    metrics: dict[str, float] | None = None
+    metrics_available = False
     if image.get("mask_relative_url"):
         gt_path = DATA_DIR / image["mask_relative_url"].replace("/files/", "")
         if gt_path.exists():
             metrics = _compute_metrics(pred_mask_path, gt_path)
+            metrics_available = True
 
     image["last_metrics"] = metrics
+    image["metrics_available"] = metrics_available
+    image["last_segmented_at"] = datetime.now().isoformat()
     index["images"][request.imageId] = image
     _save_index(index)
     _log("INFO", "infer", f"Segmentation done image={request.imageId}", user=session["username"])
@@ -662,11 +755,37 @@ def segment(request: SegmentRequest, session: dict[str, Any] = Depends(_require_
             "maskUrl": f"{PUBLIC_API_BASE}{image['pred_mask_relative_url']}",
             "overlayUrl": f"{PUBLIC_API_BASE}{image['overlay_relative_url']}",
             "metrics": metrics,
+            "metricsAvailable": metrics_available,
             "backend": backend_used,
-            "backendNote": backend_note,
+            "backendNote": backend_note if metrics_available else (backend_note or "No ground-truth mask is paired with this image."),
             "timestamp": datetime.now().isoformat(),
         }
     )
+
+
+@app.post("/api/images/delete")
+def delete_image(request: DeleteImageRequest, session: dict[str, Any] = Depends(_require_auth)) -> JSONResponse:
+    index = _load_index()
+    image = index["images"].get(request.imageId)
+    if not image:
+        raise HTTPException(status_code=404, detail="Image not found.")
+
+    _delete_image_assets(image)
+
+    sha256 = image.get("sha256")
+    if sha256:
+        index["hash_to_id"].pop(sha256, None)
+    index["images"].pop(request.imageId, None)
+
+    splits = index.get("splits", {}).get("result")
+    if isinstance(splits, dict):
+        for key, values in splits.items():
+            if isinstance(values, list):
+                index["splits"]["result"][key] = [value for value in values if value != request.imageId]
+
+    _save_index(index)
+    _log("INFO", "data", f"Image deleted image={request.imageId}", user=session["username"])
+    return JSONResponse({"success": True, "imageId": request.imageId})
 
 
 @app.post("/api/export/pdf")

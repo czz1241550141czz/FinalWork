@@ -12,6 +12,16 @@ export interface UploadedImage {
   maskUrl?: string | null
   predMaskUrl?: string | null
   overlayUrl?: string | null
+  lastMetrics?: {
+    dice: number
+    iou: number
+    precision: number
+    recall: number
+  } | null
+  metricsAvailable?: boolean
+  lastSegmentedAt?: string | null
+  sourceType?: string | null
+  createdAt?: string | null
 }
 
 interface UploadBatchResponse {
@@ -98,7 +108,10 @@ export const runSegmentation = async (imageId: string) => {
       iou: number
       precision: number
       recall: number
-    }
+    } | null
+    metricsAvailable: boolean
+    backend: string
+    backendNote?: string | null
     timestamp: string
   }>('/segment', { imageId })
 
@@ -106,6 +119,11 @@ export const runSegmentation = async (imageId: string) => {
     ...data,
     timestamp: new Date(data.timestamp)
   }
+}
+
+export const deleteImage = async (imageId: string) => {
+  const { data } = await client.post<{ success: boolean; imageId: string }>('/images/delete', { imageId })
+  return data
 }
 
 export const runBatchSegmentation = async (imageIds: string[]) => Promise.all(imageIds.map((id) => runSegmentation(id)))

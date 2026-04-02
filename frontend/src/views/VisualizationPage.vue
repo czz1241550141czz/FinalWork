@@ -8,6 +8,16 @@
           <p>原图与分割叠加图对比，可调掩码透明度并展示指标。</p>
         </div>
         <div class="viewer-actions">
+          <el-select
+            v-model="selectedImageId"
+            class="image-selector"
+            placeholder="选择历史样本"
+            filterable
+            clearable
+            @change="handleSelectImage"
+          >
+            <el-option v-for="item in availableImages" :key="item.id" :label="item.name" :value="item.id" />
+          </el-select>
           <el-button type="primary" :loading="segmenting" @click="handleRunSegmentation">重新分割</el-button>
           <el-button @click="handleUploadNew">上传新图像</el-button>
         </div>
@@ -28,6 +38,14 @@
         </div>
 
         <el-card class="meta-card">
+          <el-alert
+            v-if="!metricsAvailable"
+            class="metric-alert"
+            type="warning"
+            :closable="false"
+            title="当前样本未绑定真值掩码，无法计算 Dice、IoU、Precision、Recall。"
+          />
+
           <div class="metric-list">
             <div class="metric-item" v-for="metric in metrics" :key="metric.label">
               <span>{{ metric.label }}</span>
@@ -42,6 +60,7 @@
             <el-descriptions-item label="处理时间">{{ processingTime }}</el-descriptions-item>
             <el-descriptions-item label="图像尺寸">{{ imageSize }}</el-descriptions-item>
             <el-descriptions-item label="模型版本">{{ modelVersion }}</el-descriptions-item>
+            <el-descriptions-item label="分割状态">{{ segmentationStatus }}</el-descriptions-item>
           </el-descriptions>
 
           <div class="export-actions">
@@ -55,24 +74,33 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { useAppStore } from '@/stores/app'
-import { exportToPdf, exportToZip, runSegmentation } from '@/api/image'
+import { useAppStore, type ImageItem } from '@/stores/app'
+import { exportToPdf, exportToZip, listImages, runSegmentation, type UploadedImage } from '@/api/image'
 
 const router = useRouter()
 const appStore = useAppStore()
 
 const segmenting = ref(false)
 const maskOpacity = ref(appStore.maskOpacity)
+const availableImages = ref<UploadedImage[]>([])
+const selectedImageId = ref('')
 
 watch(maskOpacity, (value) => {
   appStore.setMaskOpacity(value)
 })
 
 const currentImageUrl = computed(() => appStore.currentImage?.url || 'https://via.placeholder.com/720x480/e2e8f0/0f172a?text=No+Image')
-const overlayImageUrl = computed(() => appStore.segmentationResult?.overlayUrl || appStore.segmentationResult?.maskUrl || currentImageUrl.value)
+const overlayImageUrl = computed(
+  () =>
+    appStore.segmentationResult?.overlayUrl ||
+    appStore.currentImage?.overlayUrl ||
+    appStore.segmentationResult?.maskUrl ||
+    appStore.currentImage?.predMaskUrl ||
+    currentImageUrl.value
+)
 
 const imageInfo = computed(() => ({
   name: appStore.currentImage?.name || '暂无图像',
@@ -80,18 +108,77 @@ const imageInfo = computed(() => ({
 }))
 
 const metrics = computed(() => {
-  const result = appStore.segmentationResult
+  const result = appStore.segmentationResult?.metrics || appStore.currentImage?.lastMetrics
   return [
-    { label: 'Dice', value: result?.metrics.dice?.toFixed(3) || '0.000' },
-    { label: 'IoU', value: result?.metrics.iou?.toFixed(3) || '0.000' },
-    { label: 'Precision', value: result?.metrics.precision?.toFixed(3) || '0.000' },
-    { label: 'Recall', value: result?.metrics.recall?.toFixed(3) || '0.000' }
+    { label: 'Dice', value: result?.dice?.toFixed(3) || '--' },
+    { label: 'IoU', value: result?.iou?.toFixed(3) || '--' },
+    { label: 'Precision', value: result?.precision?.toFixed(3) || '--' },
+    { label: 'Recall', value: result?.recall?.toFixed(3) || '--' }
   ]
 })
 
-const processingTime = computed(() => (appStore.segmentationResult ? '完成' : '未开始'))
-const imageSize = computed(() => (appStore.currentImage ? '已加载' : '--'))
-const modelVersion = computed(() => 'current-active-model')
+const metricsAvailable = computed(() => {
+  if (typeof appStore.segmentationResult?.metricsAvailable === 'boolean') {
+    return appStore.segmentationResult.metricsAvailable
+  }
+  return Boolean(appStore.currentImage?.metricsAvailable)
+})
+
+const processingTime = computed(() => {
+  if (appStore.segmentationResult?.timestamp) {
+    return appStore.segmentationResult.timestamp.toLocaleString()
+  }
+  return appStore.currentImage?.lastSegmentedAt ? new Date(appStore.currentImage.lastSegmentedAt).toLocaleString() : '未开始'
+})
+
+const imageSize = computed(() => (appStore.currentImage ? `${(appStore.currentImage.size / 1024 / 1024).toFixed(2)} MB` : '--'))
+const modelVersion = computed(() => appStore.segmentationResult?.backend || 'unet')
+const segmentationStatus = computed(() =>
+  appStore.segmentationResult || appStore.currentImage?.lastMetrics ? '已生成结果' : '未分割'
+)
+
+const toImageItem = (image: UploadedImage): ImageItem => ({
+  id: image.id,
+  name: image.name,
+  url: image.url,
+  size: image.size,
+  type: image.type || 'image/*',
+  uploadTime: image.createdAt ? new Date(image.createdAt) : new Date(),
+  predMaskUrl: image.predMaskUrl,
+  overlayUrl: image.overlayUrl,
+  lastMetrics: image.lastMetrics || null,
+  metricsAvailable: image.metricsAvailable ?? Boolean(image.lastMetrics),
+  lastSegmentedAt: image.lastSegmentedAt || null
+})
+
+const syncSelectedValue = () => {
+  selectedImageId.value = appStore.currentImage?.id || ''
+}
+
+const loadAvailableImages = async () => {
+  try {
+    const response = await listImages()
+    availableImages.value = response.images
+    if (!appStore.currentImage && availableImages.value.length > 0) {
+      appStore.setCurrentImage(toImageItem(availableImages.value[0]))
+    } else if (appStore.currentImage) {
+      const fresh = availableImages.value.find((item) => item.id === appStore.currentImage?.id)
+      if (fresh) {
+        appStore.setCurrentImage(toImageItem(fresh))
+      }
+    }
+    syncSelectedValue()
+  } catch (error: any) {
+    ElMessage.error(error?.response?.data?.detail || error?.message || '加载样本失败')
+  }
+}
+
+const handleSelectImage = (imageId: string) => {
+  const image = availableImages.value.find((item) => item.id === imageId)
+  if (!image) return
+  appStore.setCurrentImage(toImageItem(image))
+  appStore.clearSegmentationResult()
+}
 
 const handleRunSegmentation = async () => {
   if (!appStore.currentImage) {
@@ -103,6 +190,15 @@ const handleRunSegmentation = async () => {
   try {
     const result = await runSegmentation(appStore.currentImage.id)
     appStore.setSegmentationResult(result)
+    const current = availableImages.value.find((item) => item.id === appStore.currentImage?.id)
+    if (current) {
+      current.predMaskUrl = result.maskUrl
+      current.overlayUrl = result.overlayUrl
+      current.lastMetrics = result.metrics
+      current.metricsAvailable = result.metricsAvailable
+      current.lastSegmentedAt = result.timestamp.toISOString()
+      appStore.setCurrentImage(toImageItem(current))
+    }
     ElMessage.success('分割完成')
   } catch (error: any) {
     ElMessage.error(error?.response?.data?.detail || error?.message || '分割失败')
@@ -127,6 +223,8 @@ const handleExport = async (format: 'pdf' | 'zip') => {
     ElMessage.error(error?.response?.data?.detail || error?.message || '导出失败')
   }
 }
+
+onMounted(loadAvailableImages)
 </script>
 
 <style scoped>
@@ -171,6 +269,11 @@ const handleExport = async (format: 'pdf' | 'zip') => {
   display: flex;
   gap: 10px;
   align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.image-selector {
+  min-width: 240px;
 }
 
 .viewer-grid {
@@ -213,6 +316,10 @@ const handleExport = async (format: 'pdf' | 'zip') => {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.metric-alert {
+  margin-bottom: 14px;
 }
 
 .metric-item {

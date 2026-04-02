@@ -98,7 +98,7 @@
       <template #header>
         <div class="card-header">
           <span class="section-title">手动标注上传</span>
-          <span class="section-subtitle">上传医生标注掩码并与图像配对，用于监督训练或验证</span>
+          <span class="section-subtitle">支持图片掩码或 PyTorch `.pt` 掩码并与图像配对，用于监督训练或验证</span>
         </div>
       </template>
 
@@ -107,7 +107,7 @@
           <el-option v-for="item in previewImages" :key="item.id" :label="item.name" :value="item.id" />
         </el-select>
 
-        <input ref="maskInputRef" type="file" accept=".png,.jpg,.jpeg,.tif,.tiff,.svs" @change="handleMaskFileChange" />
+        <input ref="maskInputRef" type="file" accept=".png,.jpg,.jpeg,.tif,.tiff,.svs,.pt" @change="handleMaskFileChange" />
 
         <el-button type="primary" :loading="maskUploading" @click="handleUploadMask">上传并配对掩码</el-button>
       </div>
@@ -149,11 +149,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type UploadFile, type UploadFiles } from 'element-plus'
 import { UploadFilled } from '@element-plus/icons-vue'
-import { getDatasetInfo, loadDataset, type UploadedImage, uploadBatchImages, uploadMaskForImage } from '@/api/image'
+import { deleteImage, getDatasetInfo, listImages, loadDataset, type UploadedImage, uploadBatchImages, uploadMaskForImage } from '@/api/image'
 import { useAppStore } from '@/stores/app'
 
 const router = useRouter()
@@ -202,6 +202,15 @@ const mergeAccepted = (accepted: UploadedImage[]) => {
   const existingMap = new Map(previewImages.value.map((item) => [item.id, item]))
   accepted.forEach((item) => existingMap.set(item.id, item))
   previewImages.value = Array.from(existingMap.values())
+}
+
+const loadStoredImages = async () => {
+  try {
+    const response = await listImages()
+    previewImages.value = response.images
+  } catch (error: any) {
+    ElMessage.error(error?.response?.data?.detail || error?.message || '加载历史样本失败')
+  }
 }
 
 const handleStartUpload = async () => {
@@ -279,9 +288,11 @@ const handleRemoveImage = (imageId: string) => {
     type: 'warning'
   })
     .then(() => {
-      previewImages.value = previewImages.value.filter((img) => img.id !== imageId)
-      if (selectedImageId.value === imageId) selectedImageId.value = ''
-      ElMessage.success('删除成功')
+      return deleteImage(imageId).then(() => {
+        previewImages.value = previewImages.value.filter((img) => img.id !== imageId)
+        if (selectedImageId.value === imageId) selectedImageId.value = ''
+        ElMessage.success('删除成功')
+      })
     })
     .catch(() => undefined)
 }
@@ -330,7 +341,7 @@ const handleUploadMask = async () => {
     previewImages.value = previewImages.value.map((item) =>
       item.id === selectedImageId.value ? { ...item, maskUrl: res.maskUrl } : item
     )
-    ElMessage.success('掩码上传并配对成功')
+    ElMessage.success(selectedMaskFile.value.name.endsWith('.pt') ? 'PT 掩码已转换并配对成功' : '掩码上传并配对成功')
     selectedMaskFile.value = null
     if (maskInputRef.value) maskInputRef.value.value = ''
   } catch (error: any) {
@@ -346,6 +357,8 @@ const formatFileSize = (bytes: number) => {
   const index = Math.floor(Math.log(bytes) / Math.log(1024))
   return `${(bytes / Math.pow(1024, index)).toFixed(2)} ${units[index]}`
 }
+
+onMounted(loadStoredImages)
 </script>
 
 <style scoped>
