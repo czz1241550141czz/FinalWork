@@ -1,0 +1,77 @@
+{
+  "dataset": {
+    "imageDir": "F:\\Work\\FinalWork\\data\\image",
+    "labelDir": "F:\\Work\\FinalWork\\data\\label",
+    "totalSamples": 315,
+    "trainSamples": 252,
+    "valSamples": 63
+  },
+  "training": {
+    "epochs": 8,
+    "batchSize": 8,
+    "learningRate": 0.0001,
+    "imageSize": 256,
+    "device": "cpu",
+    "bestEpoch": 8,
+    "bestValDice": 0.610829,
+    "weightsPath": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\models\\best_model_vahadane.pth"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "trainLoss": 1.30422,
+      "trainDice": 0.455442,
+      "valLoss": 1.223927,
+      "valDice": 0.503624
+    },
+    {
+      "epoch": 2,
+      "trainLoss": 1.191428,
+      "trainDice": 0.53297,
+      "valLoss": 1.171979,
+      "valDice": 0.524418
+    },
+    {
+      "epoch": 3,
+      "trainLoss": 1.143293,
+      "trainDice": 0.56148,
+      "valLoss": 1.132837,
+      "valDice": 0.54433
+    },
+    {
+      "epoch": 4,
+      "trainLoss": 1.107475,
+      "trainDice": 0.586183,
+      "valLoss": 1.108209,
+      "valDice": 0.553707
+    },
+    {
+      "epoch": 5,
+      "trainLoss": 1.084697,
+      "trainDice": 0.595998,
+      "valLoss": 1.079872,
+      "valDice": 0.578429
+    },
+    {
+      "epoch": 6,
+      "trainLoss": 1.060653,
+      "trainDice": 0.612282,
+      "valLoss": 1.060718,
+      "valDice": 0.583362
+    },
+    {
+      "epoch": 7,
+      "trainLoss": 1.039499,
+      "trainDice": 0.623928,
+      "valLoss": 1.045054,
+      "valDice": 0.584488
+    },
+    {
+      "epoch": 8,
+      "trainLoss": 1.018558,
+      "trainDice": 0.637345,
+      "valLoss": 1.02116,
+      "valDice": 0.610829
+    }
+  ]
+}

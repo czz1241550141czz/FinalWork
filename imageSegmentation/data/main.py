@@ -30,6 +30,7 @@ from dataLoader import (
     validate_format,
 )
 from preprocessor import run_preprocessing_pipeline
+from unet_runtime import run_unet_inference
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -56,6 +57,8 @@ def _now() -> str:
 def _default_config() -> dict[str, Any]:
     return {
         "defaultModelPath": str((loader.model_dir / "best_v1.pth").resolve()),
+        "unetWeightsPath": str((loader.model_dir / "best_model_vahadane.pth").resolve()),
+        "segmentationBackend": "unet",
         "gpuEnabled": False,
         "maxUploadSize": MAX_UPLOAD_SIZE,
         "allowedFormats": sorted(list(VALID_EXTENSIONS)),
@@ -69,9 +72,25 @@ def _default_config() -> dict[str, Any]:
 
 
 def _load_config() -> dict[str, Any]:
+    defaults = _default_config()
     if CONFIG_PATH.exists():
-        return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    config = _default_config()
+        config = json.loads(CONFIG_PATH.read_text(encoding="utf-8-sig"))
+        changed = False
+        for key, value in defaults.items():
+            if key == "preprocessingOptions":
+                current = config.get("preprocessingOptions", {})
+                for sub_key, sub_val in value.items():
+                    if sub_key not in current:
+                        current[sub_key] = sub_val
+                        changed = True
+                config["preprocessingOptions"] = current
+            elif key not in config:
+                config[key] = value
+                changed = True
+        if changed:
+            _save_config(config)
+        return config
+    config = defaults
     CONFIG_PATH.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
     return config
 
@@ -214,6 +233,40 @@ def _simple_infer_mask(image_path: Path, out_mask_path: Path, out_overlay_path: 
         overlay.save(out_overlay_path)
 
 
+def _infer_with_fallback(
+    image_path: Path,
+    out_mask_path: Path,
+    out_overlay_path: Path,
+    config: dict[str, Any],
+) -> tuple[str, str | None]:
+    backend = str(config.get("segmentationBackend", "unet")).lower()
+
+    if backend == "unet":
+        configured_path = config.get("unetWeightsPath") or config.get("defaultModelPath")
+        weights_path = Path(configured_path) if configured_path else None
+        if not weights_path or not weights_path.exists():
+            candidates = sorted(loader.model_dir.glob("*.pth"))
+            if candidates:
+                weights_path = candidates[0]
+            else:
+                weights_path = loader.model_dir / "best_model_vahadane.pth"
+        try:
+            run_unet_inference(
+                image_path=image_path,
+                out_mask_path=out_mask_path,
+                out_overlay_path=out_overlay_path,
+                weights_path=weights_path,
+                use_gpu=bool(config.get("gpuEnabled", False)),
+            )
+            return "unet", None
+        except Exception as exc:
+            _simple_infer_mask(image_path, out_mask_path, out_overlay_path)
+            return "threshold_fallback", str(exc)
+
+    _simple_infer_mask(image_path, out_mask_path, out_overlay_path)
+    return "threshold", None
+
+
 def _store_image_file(temp_path: Path, filename: str, source_type: str) -> tuple[dict[str, Any] | None, str | None]:
     config = _load_config()
     if temp_path.stat().st_size > int(config.get("maxUploadSize", MAX_UPLOAD_SIZE)):
@@ -332,6 +385,10 @@ class ExportZipRequest(BaseModel):
 
 
 class SwitchModelRequest(BaseModel):
+    modelId: str
+
+
+class DeleteModelRequest(BaseModel):
     modelId: str
 
 
@@ -582,7 +639,8 @@ def segment(request: SegmentRequest, session: dict[str, Any] = Depends(_require_
 
     pred_mask_path = loader.mask_dir / f"{request.imageId}_pred_mask.png"
     overlay_path = loader.processed_dir / f"{request.imageId}_overlay.png"
-    _simple_infer_mask(Path(image["path"]), pred_mask_path, overlay_path)
+    config = _load_config()
+    backend_used, backend_note = _infer_with_fallback(Path(image["path"]), pred_mask_path, overlay_path, config)
 
     image["pred_mask_relative_url"] = f"/files/masks/{pred_mask_path.name}"
     image["overlay_relative_url"] = f"/files/processed/{overlay_path.name}"
@@ -604,6 +662,8 @@ def segment(request: SegmentRequest, session: dict[str, Any] = Depends(_require_
             "maskUrl": f"{PUBLIC_API_BASE}{image['pred_mask_relative_url']}",
             "overlayUrl": f"{PUBLIC_API_BASE}{image['overlay_relative_url']}",
             "metrics": metrics,
+            "backend": backend_used,
+            "backendNote": backend_note,
             "timestamp": datetime.now().isoformat(),
         }
     )
@@ -674,6 +734,37 @@ def get_models(session: dict[str, Any] = Depends(_require_admin)) -> JSONRespons
     return JSONResponse({"models": models, "activeModel": active})
 
 
+@app.post("/api/models/upload")
+def upload_model(
+    model: UploadFile = File(...),
+    session: dict[str, Any] = Depends(_require_admin),
+) -> JSONResponse:
+    if not model.filename:
+        raise HTTPException(status_code=400, detail="Model filename is required")
+
+    suffix = Path(model.filename).suffix.lower()
+    if suffix != ".pth":
+        raise HTTPException(status_code=400, detail="Only .pth model files are supported")
+
+    safe_name = Path(model.filename).name.replace("\\", "_").replace("/", "_")
+    model_path = loader.model_dir / safe_name
+    model_path.write_bytes(model.file.read())
+
+    meta = _load_model_meta()
+    if not meta.get("activeModel"):
+        meta["activeModel"] = safe_name
+        _save_model_meta(meta)
+
+        config = _load_config()
+        config["defaultModelPath"] = str(model_path.resolve())
+        config["unetWeightsPath"] = str(model_path.resolve())
+        config["segmentationBackend"] = "unet"
+        _save_config(config)
+
+    _log("INFO", "model", f"Model uploaded {safe_name}", user=session["username"])
+    return JSONResponse({"success": True, "id": safe_name})
+
+
 @app.post("/api/models/switch")
 def switch_model(request: SwitchModelRequest, session: dict[str, Any] = Depends(_require_admin)) -> JSONResponse:
     model_path = loader.model_dir / request.modelId
@@ -686,10 +777,37 @@ def switch_model(request: SwitchModelRequest, session: dict[str, Any] = Depends(
 
     config = _load_config()
     config["defaultModelPath"] = str(model_path.resolve())
+    config["unetWeightsPath"] = str(model_path.resolve())
+    config["segmentationBackend"] = "unet"
     _save_config(config)
 
     _log("INFO", "model", f"Active model switched to {request.modelId}", user=session["username"])
     return JSONResponse({"success": True, "activeModel": request.modelId})
+
+
+@app.post("/api/models/delete")
+def delete_model(request: DeleteModelRequest, session: dict[str, Any] = Depends(_require_admin)) -> JSONResponse:
+    model_path = loader.model_dir / request.modelId
+    if not model_path.exists():
+        raise HTTPException(status_code=404, detail="Model file not found")
+
+    model_path.unlink()
+
+    meta = _load_model_meta()
+    if meta.get("activeModel") == request.modelId:
+        remaining = sorted(loader.model_dir.glob("*.pth"))
+        meta["activeModel"] = remaining[0].name if remaining else None
+        _save_model_meta(meta)
+
+        config = _load_config()
+        if remaining:
+            config["defaultModelPath"] = str(remaining[0].resolve())
+            config["unetWeightsPath"] = str(remaining[0].resolve())
+            config["segmentationBackend"] = "unet"
+        _save_config(config)
+
+    _log("INFO", "model", f"Model deleted {request.modelId}", user=session["username"])
+    return JSONResponse({"success": True})
 
 
 @app.get("/api/logs")

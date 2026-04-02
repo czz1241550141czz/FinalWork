@@ -11,7 +11,15 @@ export const switchModel = async (modelId: string) => {
 }
 
 export const uploadModel = async (_file: File, _metadata: { name: string; version: string }) => {
-  return Promise.resolve({ id: 'pending-model-upload' })
+  const formData = new FormData()
+  formData.append('model', _file)
+  const { data } = await client.post<{ success: boolean; id: string }>('/models/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
+  return data
 }
 
-export const deleteModel = async (_modelId: string) => Promise.resolve({ success: true })
+export const deleteModel = async (_modelId: string) => {
+  const { data } = await client.post<{ success: boolean }>('/models/delete', { modelId: _modelId })
+  return data
+}

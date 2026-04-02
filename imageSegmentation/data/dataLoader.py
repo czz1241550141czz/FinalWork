@@ -143,7 +143,13 @@ class PathologyDataLoader:
                     "CAMELYON16_TRAIN_PATH",
                     str((self.base_dir / "datasets" / "camelyon16" / "training").resolve()),
                 )
-            )
+            ),
+            "UNetLocal": Path(
+                os.getenv(
+                    "UNET_LOCAL_IMAGE_PATH",
+                    str((self.base_dir / "datasets" / "unet" / "image").resolve()),
+                )
+            ),
         }
 
     def filter_valid_files(self, paths: Iterable[str | Path]) -> list[Path]:

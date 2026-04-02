@@ -1,5 +1,296 @@
 {
-  "images": {},
-  "hash_to_id": {},
+  "images": {
+    "f09eef7dff28466cbabad6b6b417f0d1": {
+      "id": "f09eef7dff28466cbabad6b6b417f0d1",
+      "name": "sample.png",
+      "path": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\f09eef7dff28466cbabad6b6b417f0d1_sample.png",
+      "relative_url": "/files/images/f09eef7dff28466cbabad6b6b417f0d1_sample.png",
+      "size": 185,
+      "suffix": ".png",
+      "image_type": "patch",
+      "patch_size": [
+        64,
+        64
+      ],
+      "is_patch_512": false,
+      "source_type": "manual",
+      "mask_relative_url": null,
+      "pred_mask_relative_url": "/files/masks/f09eef7dff28466cbabad6b6b417f0d1_pred_mask.png",
+      "overlay_relative_url": "/files/processed/f09eef7dff28466cbabad6b6b417f0d1_overlay.png",
+      "sha256": "5e83a48abf23ab87f5ecb4161ef80fa16fe6020086a3cfeac6f66c8286a9a0da",
+      "preprocess": {
+        "source": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\f09eef7dff28466cbabad6b6b417f0d1_sample.png",
+        "processed_base": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\f09eef7dff28466cbabad6b6b417f0d1_sample_norm.png",
+        "white_balance": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\f09eef7dff28466cbabad6b6b417f0d1_sample_wb.png",
+        "normalized": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\f09eef7dff28466cbabad6b6b417f0d1_sample_norm.png",
+        "augmentations": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\f09eef7dff28466cbabad6b6b417f0d1_sample_aug\\f09eef7dff28466cbabad6b6b417f0d1_sample_norm_rot90.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\f09eef7dff28466cbabad6b6b417f0d1_sample_aug\\f09eef7dff28466cbabad6b6b417f0d1_sample_norm_flip_h.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\f09eef7dff28466cbabad6b6b417f0d1_sample_aug\\f09eef7dff28466cbabad6b6b417f0d1_sample_norm_flip_v.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\f09eef7dff28466cbabad6b6b417f0d1_sample_aug\\f09eef7dff28466cbabad6b6b417f0d1_sample_norm_bright_up.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\f09eef7dff28466cbabad6b6b417f0d1_sample_aug\\f09eef7dff28466cbabad6b6b417f0d1_sample_norm_bright_down.png"
+        ],
+        "patches": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\patches\\f09eef7dff28466cbabad6b6b417f0d1_sample\\f09eef7dff28466cbabad6b6b417f0d1_sample_norm_patch_0000.png"
+        ]
+      },
+      "created_at": "2026-04-01 10:53:01",
+      "last_metrics": {
+        "dice": 0.0,
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    },
+    "2a0b0d12f9dd4a6c8723dedd2d5b0e6c": {
+      "id": "2a0b0d12f9dd4a6c8723dedd2d5b0e6c",
+      "name": "integration_sample.png",
+      "path": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample.png",
+      "relative_url": "/files/images/2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample.png",
+      "size": 270,
+      "suffix": ".png",
+      "image_type": "patch",
+      "patch_size": [
+        96,
+        96
+      ],
+      "is_patch_512": false,
+      "source_type": "manual",
+      "mask_relative_url": null,
+      "pred_mask_relative_url": "/files/masks/2a0b0d12f9dd4a6c8723dedd2d5b0e6c_pred_mask.png",
+      "overlay_relative_url": "/files/processed/2a0b0d12f9dd4a6c8723dedd2d5b0e6c_overlay.png",
+      "sha256": "e5277e42ce047a5b44a2fbe07857349898be4134e6924a12a53e8873b3484ad3",
+      "preprocess": {
+        "source": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample.png",
+        "processed_base": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_norm.png",
+        "white_balance": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_wb.png",
+        "normalized": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_norm.png",
+        "augmentations": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_aug\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_norm_rot90.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_aug\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_norm_flip_h.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_aug\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_norm_flip_v.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_aug\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_norm_bright_up.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_aug\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_norm_bright_down.png"
+        ],
+        "patches": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\patches\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample\\2a0b0d12f9dd4a6c8723dedd2d5b0e6c_integration_sample_norm_patch_0000.png"
+        ]
+      },
+      "created_at": "2026-04-02 16:12:14",
+      "last_metrics": {
+        "dice": 0.0,
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    },
+    "9e45f9f4ee6f4edca5665168a3d9c717": {
+      "id": "9e45f9f4ee6f4edca5665168a3d9c717",
+      "name": "normalized_image_7.png",
+      "path": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7.png",
+      "relative_url": "/files/images/9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7.png",
+      "size": 142168,
+      "suffix": ".png",
+      "image_type": "patch",
+      "patch_size": [
+        256,
+        256
+      ],
+      "is_patch_512": false,
+      "source_type": "manual",
+      "mask_relative_url": null,
+      "pred_mask_relative_url": "/files/masks/9e45f9f4ee6f4edca5665168a3d9c717_pred_mask.png",
+      "overlay_relative_url": "/files/processed/9e45f9f4ee6f4edca5665168a3d9c717_overlay.png",
+      "sha256": "f25084e5c350b7178bc8bca044741ce5b77621176f35fa3a8f56a25438e86019",
+      "preprocess": {
+        "source": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7.png",
+        "processed_base": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_norm.png",
+        "white_balance": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_wb.png",
+        "normalized": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_norm.png",
+        "augmentations": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_aug\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_norm_rot90.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_aug\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_norm_flip_h.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_aug\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_norm_flip_v.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_aug\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_norm_bright_up.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_aug\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_norm_bright_down.png"
+        ],
+        "patches": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\patches\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7\\9e45f9f4ee6f4edca5665168a3d9c717_normalized_image_7_norm_patch_0000.png"
+        ]
+      },
+      "created_at": "2026-04-02 19:06:57",
+      "last_metrics": {
+        "dice": 0.0,
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    },
+    "4b622a0dd99f467cb5d89682e9696de4": {
+      "id": "4b622a0dd99f467cb5d89682e9696de4",
+      "name": "normalized_image_10.png",
+      "path": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10.png",
+      "relative_url": "/files/images/4b622a0dd99f467cb5d89682e9696de4_normalized_image_10.png",
+      "size": 150706,
+      "suffix": ".png",
+      "image_type": "patch",
+      "patch_size": [
+        256,
+        256
+      ],
+      "is_patch_512": false,
+      "source_type": "manual",
+      "mask_relative_url": null,
+      "pred_mask_relative_url": null,
+      "overlay_relative_url": null,
+      "sha256": "6c233f3c388298851243eedac78d0221022c17eb7d527369877076baeea0d3dd",
+      "preprocess": {
+        "source": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10.png",
+        "processed_base": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_norm.png",
+        "white_balance": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_wb.png",
+        "normalized": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_norm.png",
+        "augmentations": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_aug\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_norm_rot90.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_aug\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_norm_flip_h.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_aug\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_norm_flip_v.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_aug\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_norm_bright_up.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_aug\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_norm_bright_down.png"
+        ],
+        "patches": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\patches\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10\\4b622a0dd99f467cb5d89682e9696de4_normalized_image_10_norm_patch_0000.png"
+        ]
+      },
+      "created_at": "2026-04-02 19:07:25"
+    },
+    "7edcdd7b74a4494c9ced6e8b4cb33aed": {
+      "id": "7edcdd7b74a4494c9ced6e8b4cb33aed",
+      "name": "normalized_image_38.png",
+      "path": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38.png",
+      "relative_url": "/files/images/7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38.png",
+      "size": 147861,
+      "suffix": ".png",
+      "image_type": "patch",
+      "patch_size": [
+        256,
+        256
+      ],
+      "is_patch_512": false,
+      "source_type": "manual",
+      "mask_relative_url": null,
+      "pred_mask_relative_url": "/files/masks/7edcdd7b74a4494c9ced6e8b4cb33aed_pred_mask.png",
+      "overlay_relative_url": "/files/processed/7edcdd7b74a4494c9ced6e8b4cb33aed_overlay.png",
+      "sha256": "d5deba04a3c21b097c7a7d0eccff7cb798b1d0005d21fcec876bb7f692b7db3e",
+      "preprocess": {
+        "source": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38.png",
+        "processed_base": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_norm.png",
+        "white_balance": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_wb.png",
+        "normalized": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_norm.png",
+        "augmentations": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_aug\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_norm_rot90.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_aug\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_norm_flip_h.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_aug\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_norm_flip_v.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_aug\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_norm_bright_up.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_aug\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_norm_bright_down.png"
+        ],
+        "patches": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\patches\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38\\7edcdd7b74a4494c9ced6e8b4cb33aed_normalized_image_38_norm_patch_0000.png"
+        ]
+      },
+      "created_at": "2026-04-02 19:09:07",
+      "last_metrics": {
+        "dice": 0.0,
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    },
+    "cc3875a5732a4a99985ff7ff603270f7": {
+      "id": "cc3875a5732a4a99985ff7ff603270f7",
+      "name": "normalized_image_32.png",
+      "path": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32.png",
+      "relative_url": "/files/images/cc3875a5732a4a99985ff7ff603270f7_normalized_image_32.png",
+      "size": 139642,
+      "suffix": ".png",
+      "image_type": "patch",
+      "patch_size": [
+        256,
+        256
+      ],
+      "is_patch_512": false,
+      "source_type": "manual",
+      "mask_relative_url": null,
+      "pred_mask_relative_url": null,
+      "overlay_relative_url": null,
+      "sha256": "f4ce6b00b1dabcee5136b090ec3235cf1c6ef46374cd13440f78388ae7e532a3",
+      "preprocess": {
+        "source": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32.png",
+        "processed_base": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_norm.png",
+        "white_balance": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_wb.png",
+        "normalized": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_norm.png",
+        "augmentations": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_aug\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_norm_rot90.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_aug\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_norm_flip_h.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_aug\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_norm_flip_v.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_aug\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_norm_bright_up.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_aug\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_norm_bright_down.png"
+        ],
+        "patches": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\patches\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32\\cc3875a5732a4a99985ff7ff603270f7_normalized_image_32_norm_patch_0000.png"
+        ]
+      },
+      "created_at": "2026-04-02 19:10:21"
+    },
+    "c52982ed996a43099029210d6382b715": {
+      "id": "c52982ed996a43099029210d6382b715",
+      "name": "normalized_image_16.png",
+      "path": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\c52982ed996a43099029210d6382b715_normalized_image_16.png",
+      "relative_url": "/files/images/c52982ed996a43099029210d6382b715_normalized_image_16.png",
+      "size": 153865,
+      "suffix": ".png",
+      "image_type": "patch",
+      "patch_size": [
+        256,
+        256
+      ],
+      "is_patch_512": false,
+      "source_type": "manual",
+      "mask_relative_url": null,
+      "pred_mask_relative_url": "/files/masks/c52982ed996a43099029210d6382b715_pred_mask.png",
+      "overlay_relative_url": "/files/processed/c52982ed996a43099029210d6382b715_overlay.png",
+      "sha256": "15166fa78d77976d491837930fb4f559e2c3cce3d6624438063e8894bc312b8c",
+      "preprocess": {
+        "source": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\images\\c52982ed996a43099029210d6382b715_normalized_image_16.png",
+        "processed_base": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\c52982ed996a43099029210d6382b715_normalized_image_16_norm.png",
+        "white_balance": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\c52982ed996a43099029210d6382b715_normalized_image_16_wb.png",
+        "normalized": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\c52982ed996a43099029210d6382b715_normalized_image_16_norm.png",
+        "augmentations": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\c52982ed996a43099029210d6382b715_normalized_image_16_aug\\c52982ed996a43099029210d6382b715_normalized_image_16_norm_rot90.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\c52982ed996a43099029210d6382b715_normalized_image_16_aug\\c52982ed996a43099029210d6382b715_normalized_image_16_norm_flip_h.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\c52982ed996a43099029210d6382b715_normalized_image_16_aug\\c52982ed996a43099029210d6382b715_normalized_image_16_norm_flip_v.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\c52982ed996a43099029210d6382b715_normalized_image_16_aug\\c52982ed996a43099029210d6382b715_normalized_image_16_norm_bright_up.png",
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\processed\\c52982ed996a43099029210d6382b715_normalized_image_16_aug\\c52982ed996a43099029210d6382b715_normalized_image_16_norm_bright_down.png"
+        ],
+        "patches": [
+          "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\patches\\c52982ed996a43099029210d6382b715_normalized_image_16\\c52982ed996a43099029210d6382b715_normalized_image_16_norm_patch_0000.png"
+        ]
+      },
+      "created_at": "2026-04-02 19:10:39",
+      "last_metrics": {
+        "dice": 0.0,
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    }
+  },
+  "hash_to_id": {
+    "5e83a48abf23ab87f5ecb4161ef80fa16fe6020086a3cfeac6f66c8286a9a0da": "f09eef7dff28466cbabad6b6b417f0d1",
+    "e5277e42ce047a5b44a2fbe07857349898be4134e6924a12a53e8873b3484ad3": "2a0b0d12f9dd4a6c8723dedd2d5b0e6c",
+    "f25084e5c350b7178bc8bca044741ce5b77621176f35fa3a8f56a25438e86019": "9e45f9f4ee6f4edca5665168a3d9c717",
+    "6c233f3c388298851243eedac78d0221022c17eb7d527369877076baeea0d3dd": "4b622a0dd99f467cb5d89682e9696de4",
+    "d5deba04a3c21b097c7a7d0eccff7cb798b1d0005d21fcec876bb7f692b7db3e": "7edcdd7b74a4494c9ced6e8b4cb33aed",
+    "f4ce6b00b1dabcee5136b090ec3235cf1c6ef46374cd13440f78388ae7e532a3": "cc3875a5732a4a99985ff7ff603270f7",
+    "15166fa78d77976d491837930fb4f559e2c3cce3d6624438063e8894bc312b8c": "c52982ed996a43099029210d6382b715"
+  },
   "splits": {}
 }

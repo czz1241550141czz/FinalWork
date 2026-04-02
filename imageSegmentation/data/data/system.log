@@ -2,3 +2,41 @@
 {"id": "3580df0eacc1445a8f5ae5bb160c37d2", "timestamp": "2026-03-31 16:42:58", "level": "INFO", "module": "auth", "message": "Login success user=admin", "user": "admin", "ip": "127.0.0.1"}
 {"id": "196f696e96ed4527a549754b5a148715", "timestamp": "2026-03-31 16:43:10", "level": "INFO", "module": "auth", "message": "Logout user=admin", "user": "admin", "ip": "127.0.0.1"}
 {"id": "77171cf08df549909780a4f6c244695e", "timestamp": "2026-03-31 16:43:12", "level": "INFO", "module": "auth", "message": "Login success user=user", "user": "user", "ip": "127.0.0.1"}
+{"id": "30259e0b869e45f3b3472b28bd0d06c5", "timestamp": "2026-04-01 10:53:01", "level": "INFO", "module": "auth", "message": "Login success user=admin", "user": "admin", "ip": "127.0.0.1"}
+{"id": "2d5e09f330fa4ce1aa13861e1bdb9175", "timestamp": "2026-04-01 10:53:01", "level": "INFO", "module": "data", "message": "Upload batch accepted=1 rejected=0", "user": "admin", "ip": "127.0.0.1"}
+{"id": "2b9a4643fb5149cebae08e1271a9d597", "timestamp": "2026-04-01 10:53:01", "level": "INFO", "module": "infer", "message": "Segmentation done image=f09eef7dff28466cbabad6b6b417f0d1", "user": "admin", "ip": "127.0.0.1"}
+{"id": "cc548b2c6f97447e9fa1615976d80478", "timestamp": "2026-04-01 10:54:03", "level": "INFO", "module": "system", "message": "Backend started", "user": "system", "ip": "127.0.0.1"}
+{"id": "5d1689541aed48b2bb04c4da74e19690", "timestamp": "2026-04-01 10:54:17", "level": "INFO", "module": "system", "message": "Backend started", "user": "system", "ip": "127.0.0.1"}
+{"id": "dafb5b3b9b7e4b308aa60c4a8c50fa21", "timestamp": "2026-04-02 16:12:14", "level": "INFO", "module": "auth", "message": "Login success user=admin", "user": "admin", "ip": "127.0.0.1"}
+{"id": "fa8ffe379db9437a805eeb8ebf197648", "timestamp": "2026-04-02 16:12:14", "level": "INFO", "module": "data", "message": "Upload batch accepted=1 rejected=0", "user": "admin", "ip": "127.0.0.1"}
+{"id": "a09adb07fa584bf49aa9a7f0346ebeae", "timestamp": "2026-04-02 16:12:14", "level": "INFO", "module": "infer", "message": "Segmentation done image=2a0b0d12f9dd4a6c8723dedd2d5b0e6c", "user": "admin", "ip": "127.0.0.1"}
+{"id": "55700d0491ad425ba9448635bd8ecdc3", "timestamp": "2026-04-02 16:26:24", "level": "INFO", "module": "auth", "message": "Login success user=admin", "user": "admin", "ip": "127.0.0.1"}
+{"id": "9d51b6fe24bc4bbdb9823f642f253d95", "timestamp": "2026-04-02 16:26:51", "level": "INFO", "module": "auth", "message": "Login success user=admin", "user": "admin", "ip": "127.0.0.1"}
+{"id": "399dd21c90204a8fb1ffb86c01bf6362", "timestamp": "2026-04-02 16:26:51", "level": "INFO", "module": "model", "message": "Model uploaded demo.pth", "user": "admin", "ip": "127.0.0.1"}
+{"id": "260d4084fd244dcf9b4bd381aad1c0b1", "timestamp": "2026-04-02 16:26:52", "level": "INFO", "module": "infer", "message": "Segmentation done image=f09eef7dff28466cbabad6b6b417f0d1", "user": "admin", "ip": "127.0.0.1"}
+{"id": "a587dedfeb0a448fa2137b9ace27d46d", "timestamp": "2026-04-02 16:26:52", "level": "INFO", "module": "model", "message": "Model deleted demo.pth", "user": "admin", "ip": "127.0.0.1"}
+{"id": "bc0e1a0137494d2ca948ac878936490b", "timestamp": "2026-04-02 16:51:09", "level": "INFO", "module": "system", "message": "Backend started", "user": "system", "ip": "127.0.0.1"}
+{"id": "30ae567c3d31462d8d20900045ae19cf", "timestamp": "2026-04-02 16:51:35", "level": "INFO", "module": "auth", "message": "Logout user=user", "user": "user", "ip": "127.0.0.1"}
+{"id": "6444cb9ddafe462aab4f1a91b444cdc5", "timestamp": "2026-04-02 16:51:37", "level": "INFO", "module": "auth", "message": "Login success user=user", "user": "user", "ip": "127.0.0.1"}
+{"id": "01c61689adb44193a94375f204a9d8a0", "timestamp": "2026-04-02 16:51:45", "level": "INFO", "module": "auth", "message": "Logout user=user", "user": "user", "ip": "127.0.0.1"}
+{"id": "adb5710f6af446c68710e082c62b40c2", "timestamp": "2026-04-02 16:51:47", "level": "INFO", "module": "auth", "message": "Login success user=admin", "user": "admin", "ip": "127.0.0.1"}
+{"id": "e62673334a5b4b94adb5e8510e825caa", "timestamp": "2026-04-02 19:05:15", "level": "INFO", "module": "system", "message": "Backend started", "user": "system", "ip": "127.0.0.1"}
+{"id": "3af006a6eae94e5988e3b5531536a9f0", "timestamp": "2026-04-02 19:06:57", "level": "INFO", "module": "data", "message": "Upload batch accepted=1 rejected=0", "user": "admin", "ip": "127.0.0.1"}
+{"id": "c92ad84bfb2e4c39bbd37dd63b35d40c", "timestamp": "2026-04-02 19:07:25", "level": "INFO", "module": "data", "message": "Upload batch accepted=1 rejected=0", "user": "admin", "ip": "127.0.0.1"}
+{"id": "82d56f762f3d4c6084457548a13470b2", "timestamp": "2026-04-02 19:07:31", "level": "INFO", "module": "infer", "message": "Segmentation done image=f09eef7dff28466cbabad6b6b417f0d1", "user": "admin", "ip": "127.0.0.1"}
+{"id": "d3f1f9fcf3fd469a963baeeef64c0221", "timestamp": "2026-04-02 19:07:31", "level": "INFO", "module": "infer", "message": "Segmentation done image=2a0b0d12f9dd4a6c8723dedd2d5b0e6c", "user": "admin", "ip": "127.0.0.1"}
+{"id": "7055d2b420414fe0831151c9b939b2d7", "timestamp": "2026-04-02 19:07:31", "level": "INFO", "module": "infer", "message": "Segmentation done image=4b622a0dd99f467cb5d89682e9696de4", "user": "admin", "ip": "127.0.0.1"}
+{"id": "8da3ed445fdc4127a48f6eaacfebde5b", "timestamp": "2026-04-02 19:07:31", "level": "INFO", "module": "infer", "message": "Segmentation done image=9e45f9f4ee6f4edca5665168a3d9c717", "user": "admin", "ip": "127.0.0.1"}
+{"id": "955ae553fe8e48189552e88988c1a1b1", "timestamp": "2026-04-02 19:07:44", "level": "INFO", "module": "export", "message": "ZIP exported count=4", "user": "admin", "ip": "127.0.0.1"}
+{"id": "c7fe3895c1994dedb205ff20d0c4e7d4", "timestamp": "2026-04-02 19:08:56", "level": "INFO", "module": "auth", "message": "Logout user=admin", "user": "admin", "ip": "127.0.0.1"}
+{"id": "710d6d76a5f5474ebb46d873fa697728", "timestamp": "2026-04-02 19:08:58", "level": "INFO", "module": "auth", "message": "Login success user=user", "user": "user", "ip": "127.0.0.1"}
+{"id": "76510fa589444b2d9a3431f751fd745b", "timestamp": "2026-04-02 19:09:07", "level": "INFO", "module": "data", "message": "Upload batch accepted=1 rejected=0", "user": "user", "ip": "127.0.0.1"}
+{"id": "76f28f19400d41ab83a2ccefcd387b2e", "timestamp": "2026-04-02 19:09:18", "level": "INFO", "module": "infer", "message": "Segmentation done image=f09eef7dff28466cbabad6b6b417f0d1", "user": "user", "ip": "127.0.0.1"}
+{"id": "63b7efe682094e7eb267c9512376bf77", "timestamp": "2026-04-02 19:09:18", "level": "INFO", "module": "infer", "message": "Segmentation done image=2a0b0d12f9dd4a6c8723dedd2d5b0e6c", "user": "user", "ip": "127.0.0.1"}
+{"id": "97490c4c50124be3ba027b859f69ef9b", "timestamp": "2026-04-02 19:09:18", "level": "INFO", "module": "infer", "message": "Segmentation done image=9e45f9f4ee6f4edca5665168a3d9c717", "user": "user", "ip": "127.0.0.1"}
+{"id": "ad8cdfcb93ba4e69a42532c306140351", "timestamp": "2026-04-02 19:09:18", "level": "INFO", "module": "infer", "message": "Segmentation done image=4b622a0dd99f467cb5d89682e9696de4", "user": "user", "ip": "127.0.0.1"}
+{"id": "676dc57eea9b4c289aa67a1ead161d1d", "timestamp": "2026-04-02 19:09:18", "level": "INFO", "module": "infer", "message": "Segmentation done image=7edcdd7b74a4494c9ced6e8b4cb33aed", "user": "user", "ip": "127.0.0.1"}
+{"id": "07ce9acf012e4b7492268306588feea7", "timestamp": "2026-04-02 19:10:21", "level": "INFO", "module": "data", "message": "Upload batch accepted=1 rejected=0", "user": "user", "ip": "127.0.0.1"}
+{"id": "802314ce842642a79d286d3f4026b3a8", "timestamp": "2026-04-02 19:10:39", "level": "INFO", "module": "data", "message": "Upload batch accepted=1 rejected=0", "user": "user", "ip": "127.0.0.1"}
+{"id": "bb4291845d0d47e9aab80c49761bf34c", "timestamp": "2026-04-02 19:10:52", "level": "INFO", "module": "infer", "message": "Segmentation done image=c52982ed996a43099029210d6382b715", "user": "user", "ip": "127.0.0.1"}
+{"id": "e648d9f5ced142849ea8253135148e66", "timestamp": "2026-04-02 19:11:00", "level": "INFO", "module": "infer", "message": "Segmentation done image=c52982ed996a43099029210d6382b715", "user": "user", "ip": "127.0.0.1"}

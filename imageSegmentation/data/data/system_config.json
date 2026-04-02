@@ -1,5 +1,5 @@
 {
-  "defaultModelPath": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\models\\best_v1.pth",
+  "defaultModelPath": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\models\\best_model_vahadane.pth",
   "gpuEnabled": false,
   "maxUploadSize": 104857600,
   "allowedFormats": [
@@ -15,5 +15,7 @@
     "colorNormalization": true,
     "augmentation": true,
     "sliceWSI": true
-  }
+  },
+  "unetWeightsPath": "F:\\Work\\FinalWork\\imageSegmentation\\data\\data\\models\\best_model_vahadane.pth",
+  "segmentationBackend": "unet"
 }
